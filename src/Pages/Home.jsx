@@ -1,3 +1,4 @@
+import { watchAccount, logoutGoogle } from '../firebase'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { SquareTerminal, Globe, CodeXml, Flame, Trophy, CircleCheck } from 'lucide-react'
@@ -63,14 +64,14 @@ const courses = [
 
 export default function Home() {
   const [name, setName] = useState('')
-  useEffect(() => {
-    fetch('/api/auth/session').then(response => response.json())
-      .then(user => setName(user.name)).catch(() => setName(''))
-  }, [])
+  useEffect(() => watchAccount(setName), [])
 
   async function logout() {
-    const response = await fetch('/api/auth/logout', {method:'POST', headers:{'Content-Type':'application/json'}})
-    if (response.ok) setName('')
+    await Promise.allSettled([
+      logoutGoogle(),
+      fetch('/api/auth/logout', {method:'POST', headers:{'Content-Type':'application/json'}}),
+    ])
+    window.location.reload()
   }
 
   const logo = (

@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, signInWithPopup, signOut } from 'firebase/auth'
+import { GoogleAuthProvider, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth'
 
 const app = initializeApp({
   apiKey: 'AIzaSyD8cvtk82fqhNkD5PCg6MPFUV8P9nN3yc0',
@@ -8,18 +8,38 @@ const app = initializeApp({
   appId: '1:672179795331:web:a6c25441132bd5fe25f2b6',
 })
 const auth = initializeAuth(app, {
-  persistence: inMemoryPersistence,
+  persistence: browserLocalPersistence,
   popupRedirectResolver: browserPopupRedirectResolver,
 })
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
-export async function googleCredential() {
-  const { user } = await signInWithPopup(auth, provider)
-  try {
-    return await user.getIdToken()
-  } finally {
-    // The server cookie owns the session after the token exchange.
-    await signOut(auth)
+export function loginWithGooglePopup() {
+  return signInWithPopup(auth, provider)
+}
+
+export function logoutGoogle() {
+  return signOut(auth)
+}
+
+export function watchAccount(onChange) {
+  let version = 0
+  const stop = onAuthStateChanged(auth, async user => {
+    const current = ++version
+    if (user) {
+      onChange(user.displayName || user.email || 'Google')
+      return
+    }
+    try {
+      const response = await fetch('/api/auth/session')
+      const session = await response.json()
+      if (current === version) onChange(session.name || '')
+    } catch {
+      if (current === version) onChange('')
+    }
+  })
+  return () => {
+    version++
+    stop()
   }
 }
