@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { SquareTerminal, Globe, CodeXml, Flame, Trophy, CircleCheck } from 'lucide-react'
 import Practice from '../Component/Practice'
@@ -61,6 +62,17 @@ const courses = [
 ]
 
 export default function Home() {
+  const [name, setName] = useState('')
+  useEffect(() => {
+    fetch('/api/auth/session').then(response => response.json())
+      .then(user => setName(user.name)).catch(() => setName(''))
+  }, [])
+
+  async function logout() {
+    const response = await fetch('/api/auth/logout', {method:'POST', headers:{'Content-Type':'application/json'}})
+    if (response.ok) setName('')
+  }
+
   const logo = (
     <a href="#top" className="flex items-center gap-2 text-lg font-bold">
       <SquareTerminal className="bg-green-800 text-white rounded-lg p-2 size-9" />
@@ -76,17 +88,14 @@ export default function Home() {
           <a href="#about">Qanday ishlaydi</a>
         </nav>
         <div>
-          <button className="mr-3 cursor-pointer font-semibold" onClick={() => document.getElementById('login').showModal()}>Kirish</button>
+          {name ? (
+            <button className="mr-3 cursor-pointer font-semibold" onClick={logout}>{name} · Chiqish</button>
+          ) : (
+            <Link to="/login" className="mr-3 inline-block rounded-full border border-[#bccbbb] px-6 py-3 text-sm font-bold hover:bg-green-50">Login</Link>
+          )}
           <a href="#practice" className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Boshlash</a>
         </div>
       </header>
-
-      <dialog id="login" className="m-auto max-w-sm rounded-2xl bg-white text-gray-900 p-6 backdrop:bg-black/40">
-        <p className="mb-4">Kirish hali mavjud emas.</p>
-        <form method="dialog">
-          <button className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Yopish</button>
-        </form>
-      </dialog>
 
       <main>
         <section className="bg-green-50">
