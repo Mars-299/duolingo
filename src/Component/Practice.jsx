@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { courses } from '../courses'
 
-export default function Practice() {
+export default function Practice({ courses }) {
   const [course, setCourse] = useState(courses[0])
   const [answer, setAnswer] = useState(null)
   const correct = answer === course.correct
@@ -12,9 +11,9 @@ export default function Practice() {
   }
 
   function answerStyle(index) {
-    if (answer !== index) return 'answer'
-    if (correct) return 'answer right'
-    return 'answer wrong'
+    if (answer !== index) return 'border-gray-200 bg-green-50 hover:bg-green-100'
+    if (correct) return 'border-green-700 bg-green-100'
+    return 'border-red-500 bg-red-50'
   }
 
   return (
@@ -43,7 +42,7 @@ export default function Practice() {
           <fieldset className="min-w-0">
             <legend className="mb-2 font-semibold">Savol: {course.question}</legend>
             {course.options.map((option, index) => (
-              <label key={option} className={answerStyle(index)}>
+              <label key={option} className={`mt-2 flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm ${answerStyle(index)}`}>
                 <code className="break-all">{option}</code>
                 <input type="radio" name="practice" checked={answer === index}
                   onChange={() => setAnswer(index)} className="accent-green-800" />

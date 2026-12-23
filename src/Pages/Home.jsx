@@ -1,7 +1,64 @@
-import { SquareTerminal, Flame, Trophy, CircleCheck } from 'lucide-react'
-import { courses } from '../courses'
+import { Link } from 'react-router'
+import { SquareTerminal, Globe, CodeXml, Flame, Trophy, CircleCheck } from 'lucide-react'
 import Practice from '../Component/Practice'
 import owl from '../assets/owl.png'
+
+const courses = [
+  {
+    name: 'Python',
+    icon: SquareTerminal,
+    id: 'python',
+    courseTitle: 'Python asoslari',
+    info: 'Noldan boshlash · +450 XP',
+    summary: 'O‘zgaruvchilar, shartlar, sikllar va oddiy Telegram bot mantig‘ini bosqichma-bosqich o‘rganing.',
+    lessonTitle: 'Python',
+    explanation: 'print() funksiyasi matnni ekranga chiqaradi.',
+    code: 'print("Salom!")',
+
+    count: 24,
+    title: 'Python: Birinchi buyruq',
+    description: 'Python dunyodagi eng tushunarli dasturlash tillaridan biri. Ekranga matn chiqarishdan boshlang va mantiqiy fikrlashni shakllantiring.',
+    question: 'Ekranga “Salom, KodQuest!” matnini chiqarish uchun qaysi kod to‘g‘ri?',
+    options: ['print("Salom, KodQuest!")', 'echo("Salom, KodQuest!")', 'write "Salom, KodQuest!"'],
+    correct: 0,
+  },
+  {
+    name: 'Web (HTML/CSS)',
+    icon: Globe,
+    id: 'web',
+    courseTitle: 'Web (HTML & CSS)',
+    info: 'Amaliy · +360 XP',
+    summary: 'Veb-sahifa tuzish, ranglar va zamonaviy Flexbox tartibini yaratishni amalda mashq qiling.',
+    lessonTitle: 'HTML',
+    explanation: 'h1 tegi sahifaning asosiy sarlavhasini belgilaydi.',
+    code: '<h1>Salom!</h1>',
+
+    count: 18,
+    title: 'HTML: Birinchi sarlavha',
+    description: 'HTML teglari sahifa tuzilishini belgilaydi. Birinchi sahifangizga asosiy sarlavha qo‘shing.',
+    question: 'Qaysi kod eng yuqori darajadagi sarlavha yaratadi?',
+    options: ['<p>Salom!</p>', '<h1>Salom!</h1>', '<h2>Salom!</h2>'],
+    correct: 1,
+  },
+  {
+    name: 'JavaScript',
+    icon: CodeXml,
+    id: 'javascript',
+    courseTitle: 'JavaScript',
+    info: 'Interaktiv · +400 XP',
+    summary: 'Funksiyalar, massivlar va tugmalarga jon kirituvchi haqiqiy brauzer skriptlarini yozing.',
+    lessonTitle: 'JavaScript',
+    explanation: 'console.log() matnni brauzer konsoliga chiqaradi.',
+    code: 'console.log("Salom!")',
+
+    count: 20,
+    title: 'JavaScript: Birinchi xabar',
+    description: 'JavaScript yordamida sahifani interaktiv qiling. Avval brauzer konsoliga xabar chiqarib ko‘ring.',
+    question: 'Qaysi kod brauzer konsoliga “Salom!” deb yozadi?',
+    options: ['alert("Salom!")', 'document.write("Salom!")', 'console.log("Salom!")'],
+    correct: 2,
+  },
+]
 
 export default function Home() {
   const logo = (
@@ -20,14 +77,14 @@ export default function Home() {
         </nav>
         <div>
           <button className="mr-3 cursor-pointer font-semibold" onClick={() => document.getElementById('login').showModal()}>Kirish</button>
-          <a href="#practice" className="main-button">Boshlash</a>
+          <a href="#practice" className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Boshlash</a>
         </div>
       </header>
 
       <dialog id="login" className="m-auto max-w-sm rounded-2xl bg-white text-gray-900 p-6 backdrop:bg-black/40">
         <p className="mb-4">Kirish hali mavjud emas.</p>
         <form method="dialog">
-          <button className="main-button">Yopish</button>
+          <button className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Yopish</button>
         </form>
       </dialog>
 
@@ -47,7 +104,7 @@ export default function Home() {
                 tajriba ballari yig‘ing va ilk loyihangizni yarating.
               </p>
               <div className="flex gap-3">
-                <a href="#practice" className="main-button">O‘rganishni boshlash</a>
+                <Link to="/learn" className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">O‘rganishni boshlash</Link>
               </div>
             </div>
             <figure className="max-w-md mx-auto rounded-3xl bg-white p-4 shadow-sm">
@@ -60,7 +117,7 @@ export default function Home() {
           </div>
         </section>
 
-        <Practice />
+        <Practice courses={courses} />
 
         <section id="courses" className="bg-green-50">
           <div className="max-w-6xl mx-auto px-5 py-14">
@@ -75,7 +132,7 @@ export default function Home() {
                   <small>{course.info}</small>
                   <p className="grow text-gray-600">{course.summary}</p>
                   <button
-                    className="main-button mt-3 w-full"
+                    className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900 mt-3 w-full"
                     onClick={() => document.getElementById(course.id).showModal()}
                   >
                     O‘rganishni boshlash
@@ -114,7 +171,7 @@ export default function Home() {
             <p className="my-4">{course.explanation}</p>
             <pre className="mb-5 rounded-xl bg-green-50 p-3">{course.code}</pre>
             <form method="dialog">
-              <button className="main-button">Yopish</button>
+              <button className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Yopish</button>
             </form>
           </dialog>
         ))}
