@@ -1,0 +1,58 @@
+import { SquareTerminal, Globe, CodeXml } from 'lucide-react'
+
+export const courses = [
+  {
+    name: 'Python',
+    icon: SquareTerminal,
+    id: 'python',
+    courseTitle: 'Python asoslari',
+    info: 'Noldan boshlash · +450 XP',
+    summary: 'O‘zgaruvchilar, shartlar, sikllar va oddiy Telegram bot mantig‘ini bosqichma-bosqich o‘rganing.',
+    lessonTitle: 'Python',
+    explanation: 'print() funksiyasi matnni ekranga chiqaradi.',
+    code: 'print("Salom!")',
+
+    count: 24,
+    title: 'Python: Birinchi buyruq',
+    description: 'Python dunyodagi eng tushunarli dasturlash tillaridan biri. Ekranga matn chiqarishdan boshlang va mantiqiy fikrlashni shakllantiring.',
+    question: 'Ekranga “Salom, KodQuest!” matnini chiqarish uchun qaysi kod to‘g‘ri?',
+    options: ['print("Salom, KodQuest!")', 'echo("Salom, KodQuest!")', 'write "Salom, KodQuest!"'],
+    correct: 0,
+  },
+  {
+    name: 'Web (HTML/CSS)',
+    icon: Globe,
+    id: 'web',
+    courseTitle: 'Web (HTML & CSS)',
+    info: 'Amaliy · +360 XP',
+    summary: 'Veb-sahifa tuzish, ranglar va zamonaviy Flexbox tartibini yaratishni amalda mashq qiling.',
+    lessonTitle: 'HTML',
+    explanation: 'h1 tegi sahifaning asosiy sarlavhasini belgilaydi.',
+    code: '<h1>Salom!</h1>',
+
+    count: 18,
+    title: 'HTML: Birinchi sarlavha',
+    description: 'HTML teglari sahifa tuzilishini belgilaydi. Birinchi sahifangizga asosiy sarlavha qo‘shing.',
+    question: 'Qaysi kod eng yuqori darajadagi sarlavha yaratadi?',
+    options: ['<p>Salom!</p>', '<h1>Salom!</h1>', '<h2>Salom!</h2>'],
+    correct: 1,
+  },
+  {
+    name: 'JavaScript',
+    icon: CodeXml,
+    id: 'javascript',
+    courseTitle: 'JavaScript',
+    info: 'Interaktiv · +400 XP',
+    summary: 'Funksiyalar, massivlar va tugmalarga jon kirituvchi haqiqiy brauzer skriptlarini yozing.',
+    lessonTitle: 'JavaScript',
+    explanation: 'console.log() matnni brauzer konsoliga chiqaradi.',
+    code: 'console.log("Salom!")',
+
+    count: 20,
+    title: 'JavaScript: Birinchi xabar',
+    description: 'JavaScript yordamida sahifani interaktiv qiling. Avval brauzer konsoliga xabar chiqarib ko‘ring.',
+    question: 'Qaysi kod brauzer konsoliga “Salom!” deb yozadi?',
+    options: ['alert("Salom!")', 'document.write("Salom!")', 'console.log("Salom!")'],
+    correct: 2,
+  },
+]

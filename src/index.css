@@ -1,2 +1,18 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+.main-button {
+  @apply text-center inline-block bg-green-800 hover:bg-green-900 text-white rounded-full px-5 py-3 text-sm font-bold cursor-pointer;
+}
+
+.answer {
+  @apply mt-2 flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-gray-200 bg-green-50 px-4 py-3 text-sm hover:bg-green-100;
+}
+
+.answer.right {
+  @apply border-green-700 bg-green-100;
+}
+
+.answer.wrong {
+  @apply border-red-500 bg-red-50 hover:bg-red-50;
+}

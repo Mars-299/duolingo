@@ -1,14 +1,10 @@
-import React from 'react'
-import { Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
+import Home from './Pages/Home'
 
-const App = () => {
+export default function App() {
   return (
-    <div>
-      <Routes>
-        
-      </Routes>
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+    </Routes>
   )
 }
-
-export default App
