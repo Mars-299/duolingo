@@ -39,10 +39,10 @@ export default function Login() {
       await emailAccount(action, data)
       navigate('/', {replace:true})
     } catch (error) {
-      const disabled = error.code === 'auth/operation-not-allowed'
       const credentials = ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].includes(error.code)
-      if (!disabled && !(credentials && action === 'login')) {
+      if (action !== 'login' || !credentials) {
         const messages = {
+          'auth/operation-not-allowed': 'Email orqali kirish o‘chirilgan. Google orqali kiring.',
           'auth/invalid-email': 'Elektron pochta manzilini tekshiring.',
           'auth/weak-password': 'Kuchliroq parol tanlang.',
           'auth/too-many-requests': 'Urinishlar ko‘p. Birozdan so‘ng qayta urinib ko‘ring.',
@@ -54,7 +54,7 @@ export default function Login() {
       }
       // Preserve local accounts created before Firebase email sign-in was enabled.
       try {
-        const response = await fetch('/api/auth/' + action, {
+        const response = await fetch('/api/auth/login', {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
         })
         const result = await response.json()
