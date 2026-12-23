@@ -113,10 +113,11 @@ export function setupAuth(server) {
       res.setHeader('Set-Cookie', 'kq='+id+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+lifetime)
       reply(200, {name})
     } catch (error) {
-      if (error.code === 'ERR_SQLITE_ERROR') {
+      console.error('Account request failed', req.url, error.code, error.errcode)
+      if (error.code?.startsWith('ERR_SQLITE')) {
         return reply(503, {error:'Hisoblar bazasiga yozib bo‘lmadi. Qayta urinib ko‘ring.'})
       }
-      reply(400, {error:'Kirish amalga oshmadi. Qayta urinib ko‘ring.'})
+      reply(400, {error:'Server so‘rovni bajara olmadi. Google orqali kirib ko‘ring.'})
     }
   })
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowLeft, CircleUserRound, Eye, EyeOff, SquareTerminal } from 'lucide-react'
 
-import { loginWithGooglePopup, watchAccount } from '../firebase'
+import { emailAccount, loginWithGooglePopup, watchAccount } from '../firebase'
 
 const input = 'mt-1.5 block w-full rounded-xl border border-[#bccbbb] bg-[#eff5ea] px-4 py-3 font-normal outline-green-800 placeholder:text-[#495747]'
 
@@ -15,8 +15,8 @@ export default function Login() {
   const navigate = useNavigate()
 
   useEffect(() => watchAccount(name => {
-    if (name) navigate('/', {replace:true})
-  }), [navigate])
+    if (name && !busy) navigate('/', {replace:true})
+  }), [navigate, busy])
 
   async function loginWithGoogle() {
     setBusy(true)
@@ -36,14 +36,33 @@ export default function Login() {
     setBusy(true)
     setError('')
     try {
-      const response = await fetch('/api/auth/' + action, {
-        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
-      })
-      const result = await response.json()
-      if (response.ok && result.name) navigate('/', {replace:true})
-      else setError(result.error || 'Ma’lumotlarni tekshiring.')
-    } catch {
-      setError('Server bilan bog‘lanib bo‘lmadi.')
+      await emailAccount(action, data)
+      navigate('/', {replace:true})
+    } catch (error) {
+      const disabled = error.code === 'auth/operation-not-allowed'
+      const credentials = ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].includes(error.code)
+      if (!disabled && !(credentials && action === 'login')) {
+        const messages = {
+          'auth/invalid-email': 'Elektron pochta manzilini tekshiring.',
+          'auth/weak-password': 'Kuchliroq parol tanlang.',
+          'auth/too-many-requests': 'Urinishlar ko‘p. Birozdan so‘ng qayta urinib ko‘ring.',
+          'auth/network-request-failed': 'Internet aloqasini tekshiring.',
+        }
+        setError(credentials ? 'Bu email uchun avvalgi parolni kiriting yoki Google orqali kiring.'
+          : messages[error.code] || 'Email orqali kirib bo‘lmadi. Google orqali kirib ko‘ring.')
+        return
+      }
+      // Preserve local accounts created before Firebase email sign-in was enabled.
+      try {
+        const response = await fetch('/api/auth/' + action, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
+        })
+        const result = await response.json()
+        if (response.ok && result.name) navigate('/', {replace:true})
+        else setError(result.error || 'Elektron pochta va parolni tekshiring.')
+      } catch {
+        setError('Mahalliy serverga ulanib bo‘lmadi. Google orqali kirib ko‘ring.')
+      }
     } finally {
       setBusy(false)
     }

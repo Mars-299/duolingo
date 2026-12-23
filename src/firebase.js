@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, getAuth, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth'
 
 const app = initializeApp({
   apiKey: 'AIzaSyD8cvtk82fqhNkD5PCg6MPFUV8P9nN3yc0',
@@ -7,10 +7,7 @@ const app = initializeApp({
   projectId: 'duolingo-cc484',
   appId: '1:672179795331:web:a6c25441132bd5fe25f2b6',
 })
-const auth = initializeAuth(app, {
-  persistence: browserLocalPersistence,
-  popupRedirectResolver: browserPopupRedirectResolver,
-})
+const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
@@ -18,7 +15,20 @@ export function loginWithGooglePopup() {
   return signInWithPopup(auth, provider)
 }
 
-export function logoutGoogle() {
+export async function emailAccount(action, {name, email, password}) {
+  if (action === 'register') {
+    try {
+      const {user} = await createUserWithEmailAndPassword(auth, email.trim(), password)
+      await updateProfile(user, {displayName: name.trim()})
+      return
+    } catch (error) {
+      if (error.code !== 'auth/email-already-in-use') throw error
+    }
+  }
+  await signInWithEmailAndPassword(auth, email.trim(), password)
+}
+
+export function logoutAccount() {
   return signOut(auth)
 }
 

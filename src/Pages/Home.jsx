@@ -1,4 +1,4 @@
-import { watchAccount, logoutGoogle } from '../firebase'
+import { watchAccount, logoutAccount } from '../firebase'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { SquareTerminal, Globe, CodeXml, Flame, Trophy, CircleCheck } from 'lucide-react'
@@ -68,7 +68,7 @@ export default function Home() {
 
   async function logout() {
     await Promise.allSettled([
-      logoutGoogle(),
+      logoutAccount(),
       fetch('/api/auth/logout', {method:'POST', headers:{'Content-Type':'application/json'}}),
     ])
     window.location.reload()
