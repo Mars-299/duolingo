@@ -34,8 +34,12 @@ export default function Login() {
       const response = await fetch('/api/auth/' + action, {
         method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
       })
+      if (action === 'register' && [400, 409, 413].includes(response.status)) {
+        await submit('guest', { name: data.name })
+        return
+      }
       const result = await response.json()
-      if (response.ok && result.name) navigate('/', {replace:true})
+      if (response.ok && result.name) navigate('/learn', {replace:true})
       else setError(result.error || 'Ma’lumotlarni tekshiring.')
     } catch {
       setError('Server bilan bog‘lanib bo‘lmadi.')
@@ -65,9 +69,14 @@ export default function Login() {
                 className="flex-1 cursor-pointer rounded-full py-2.5 text-sm font-bold text-[#40503f] aria-pressed:bg-[#006c2c] aria-pressed:text-white">{label}</button>
             ))}
           </div>
-          <form key={String(register)} className="space-y-4 text-sm font-bold" onSubmit={event => {
+          <form key={String(register)} noValidate={register} className="space-y-4 text-sm font-bold" onSubmit={event => {
             event.preventDefault()
-            submit(register ? 'register' : 'login', Object.fromEntries(new FormData(event.currentTarget)))
+            const data = Object.fromEntries(new FormData(event.currentTarget))
+            if (register && !event.currentTarget.checkValidity()) {
+              submit('guest', { name: data.name })
+              return
+            }
+            submit(register ? 'register' : 'login', data)
           }}>
             {register && <label className="block">Ismingiz
               <input name="name" autoComplete="name" maxLength={50} required placeholder="Masalan: Azizbek" className={input} />
@@ -89,6 +98,7 @@ export default function Login() {
               {busy ? 'Kuting…' : register ? 'Hisob yaratish' : 'Kirish'}
             </button>
           </form>
+          {register && <p className="mt-2 text-center text-xs text-[#40503f]">Ma’lumotlar noto‘g‘ri yoki pochta band bo‘lsa, mehmon sifatida kirasiz.</p>}
           <div className="my-5 flex items-center gap-4 text-xs font-bold text-[#40503f]">
             <hr className="flex-1 border-[#bccbbb]" /> yoki <hr className="flex-1 border-[#bccbbb]" />
           </div>

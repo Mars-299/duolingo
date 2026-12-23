@@ -1,5 +1,6 @@
+import { setupProfiles } from './profiles.mjs'
 import { DatabaseSync } from 'node:sqlite'
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
@@ -7,10 +8,22 @@ import { getAuth } from 'firebase-admin/auth'
 const derive = promisify(scrypt)
 const token = () => randomBytes(32).toString('hex')
 
-export function setupAuth(server) {
-  const db = new DatabaseSync('.env.accounts.sqlite')
+const sessionKey = id => createHash('sha256').update(id).digest('hex')
+const lifetime = 30 * 86400
+
+export function setupAuth(server, filename = '.env.accounts.sqlite') {
+  const db = new DatabaseSync(filename)
+  db.exec('PRAGMA busy_timeout=5000')
+  server.httpServer?.once('close', () => db.close())
   db.exec('CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, name TEXT, salt TEXT, hash BLOB, google TEXT UNIQUE)')
-  const sessions = new Map()
+  const profiles = setupProfiles(db)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS sessions (key TEXT PRIMARY KEY, userId NOT NULL, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS guests (id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT NOT NULL, progress TEXT);
+  `)
+  const findSession = db.prepare('SELECT userId, expires FROM sessions WHERE key=? AND expires>?')
+  const removeSession = db.prepare('DELETE FROM sessions WHERE key=?')
+  const addSession = db.prepare('INSERT INTO sessions(key,userId,expires) VALUES(?,?,?)')
   const firebase = getAuth(initializeApp({ projectId: 'duolingo-cc484' }))
   server.middlewares.use('/api/auth', async (req, res) => {
     res.setHeader('Content-Type', 'application/json')
@@ -20,14 +33,15 @@ export function setupAuth(server) {
       res.end(JSON.stringify(body))
     }
     const sid = req.headers.cookie?.match(/(?:^|; *)kq=([a-f0-9]+)/)?.[1]
-    const session = sessions.get(sid)
+    const key = sid && sessionKey(sid)
+    const session = key && findSession.get(key, Date.now())
     if (req.method === 'GET' && req.url === '/session')
-      return reply(200, {name: session?.expires > Date.now() ? session.name : null})
+      return reply(200, (session?.expires > Date.now() && profiles.profile(session)) || {name: null})
     if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' ||
         (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host && req.headers.origin !== 'https://' + req.headers.host))
       return reply(403, {})
     if (req.url === '/logout') {
-      sessions.delete(sid)
+      if (key) removeSession.run(key)
       res.setHeader('Set-Cookie', 'kq=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
       return reply(200, {})
     }
@@ -39,18 +53,30 @@ export function setupAuth(server) {
         if (body.length > 8192) return reply(413, {})
       }
       const data = JSON.parse(body)
+      if (req.url === '/profile' || req.url === '/progress')
+        return profiles.handle(req.url, key && findSession.get(key, Date.now()), data, reply)
       const email = data.email?.trim().toLowerCase()
       const password = data.password
-      let name
-      if (req.url === '/google') {
+      let name, userId
+      if (req.url === '/guest') {
+        name = (typeof data.name === 'string' && data.name.trim().slice(0, 50)) || 'Mehmon'
+        userId = 'guest-' + token()
+        db.prepare('INSERT INTO guests(id,name,username) VALUES(?,?,?)').run(userId, name, 'mehmon_' + userId.slice(-6))
+      } else if (req.url === '/google') {
         const profile = await firebase.verifyIdToken(data.credential).catch(() => null)
-        if (!profile?.email_verified || !profile.email || profile.firebase.sign_in_provider !== 'google.com')
+        if (!profile?.email_verified || !profile.email || !profile.sub || profile.firebase?.sign_in_provider !== 'google.com')
           return reply(401, {error:'Google hisobini tasdiqlab bo‘lmadi. Qayta urinib ko‘ring.'})
-        name = db.prepare('SELECT name FROM users WHERE google=?').get(profile.sub)?.name
+        const account = db.prepare('SELECT rowid, name FROM users WHERE google=?').get(profile.sub)
+        name = account?.name
+        userId = account?.rowid
         if (!name) {
           name = profile.name || profile.email
-          const result = db.prepare('INSERT OR IGNORE INTO users(email,name,google) VALUES(?,?,?)').run(profile.email.toLowerCase(), name, profile.sub)
-          if (!result.changes) return reply(409, {error:'Bu elektron pochta bilan parol orqali kiring.'})
+          const address = profile.email.toLowerCase()
+          // Keep an existing password account separate from the Google identity.
+          const taken = db.prepare('SELECT 1 FROM users WHERE email=?').get(address)
+          const key = taken ? 'google:' + profile.sub : address
+          const result = db.prepare('INSERT INTO users(email,name,google) VALUES(?,?,?)').run(key, name, profile.sub)
+          userId = result.lastInsertRowid
         }
       } else {
         if (!email || !/^\S+@\S+\.\S+$/.test(email) || typeof password !== 'string' || password.length < 8)
@@ -61,21 +87,28 @@ export function setupAuth(server) {
           const salt = token()
           const hash = await derive(password, salt, 64)
           const result = db.prepare('INSERT OR IGNORE INTO users(email,name,salt,hash) VALUES(?,?,?,?)').run(email,name,salt,hash)
+          userId = result.lastInsertRowid
           if (!result.changes) return reply(409, {error:'Bu elektron pochta allaqachon ro‘yxatdan o‘tgan.'})
         } else if (req.url === '/login') {
-          const user = db.prepare('SELECT * FROM users WHERE email=?').get(email)
+          const user = db.prepare('SELECT rowid, * FROM users WHERE email=?').get(email)
           const hash = await derive(password, user?.salt || token(), 64)
           if (!user?.hash || !timingSafeEqual(hash, user.hash))
             return reply(401, {error:'Elektron pochta yoki parol noto‘g‘ri.'})
           name = user.name
+          userId = user.rowid
         } else return reply(404, {})
       }
       const id = token()
-      sessions.delete(sid)
-      sessions.set(id, {name, expires:Date.now()+86400000})
-      res.setHeader('Set-Cookie', 'kq='+id+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400')
+      addSession.run(sessionKey(id), userId, Date.now() + lifetime * 1000)
+      if (key) removeSession.run(key)
+      db.prepare('DELETE FROM sessions WHERE expires<=?').run(Date.now())
+      res.setHeader('Set-Cookie', 'kq='+id+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+lifetime)
       reply(200, {name})
-    } catch {
+    } catch (error) {
+      if (error.code?.startsWith('ERR_SQLITE')) {
+        console.error('Hisoblar bazasi xatosi:', error.errcode, error.errstr)
+        return reply(503, {error:'Hisoblar bazasiga ulanib bo‘lmadi. Serverni qayta ishga tushiring.'})
+      }
       reply(400, {error:'Kirish amalga oshmadi. Qayta urinib ko‘ring.'})
     }
   })
