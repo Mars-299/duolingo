@@ -1,5 +1,5 @@
 import { readSession, storeAccount } from './accountStorage'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { prefix, today } from './progress'
 
@@ -14,6 +14,7 @@ export async function request(path, data) {
 
 export default function useProgress() {
   const navigate = useNavigate()
+  const login = useEffectEvent(() => navigate('/login', { replace: true }))
   const [info, setInfo] = useState(null)
   const [error, setError] = useState('')
   const pending = useRef(false)
@@ -28,7 +29,7 @@ export default function useProgress() {
       try {
         const session = await readSession()
         if (!active || current !== version.current) return
-        if (!session.userId) return navigate('/login', { replace: true })
+        if (!session.userId) return login()
         const key = prefix + session.userId
         let legacy
         try {
@@ -40,7 +41,7 @@ export default function useProgress() {
         if (!active || current !== version.current) return
         setInfo(result)
         setError('')
-        window.dispatchEvent(new CustomEvent('profile-changed', { detail: result.user }))
+        storeAccount(result.user)
       } catch {
         if (active && current === version.current) setError('Natijalar yuklanmadi. Sahifani yangilang.')
       }
@@ -58,7 +59,7 @@ export default function useProgress() {
       clearInterval(timer)
       window.removeEventListener('focus', load)
     }
-  }, [navigate])
+  }, [])
 
   async function save(id, action, option) {
     if (pending.current) return false
@@ -67,7 +68,15 @@ export default function useProgress() {
     try {
       const result = await request('progress', { userId: info.user.userId, id, action, option })
       setInfo(old => ({ ...old, state: result.state }))
-      if (action === 'duel') return result.state.match?.token === option.token && result.state.match.finished
+      if (action === 'duel') {
+        if (result.state.weeklyXP !== info.state.weeklyXP) {
+          const current = version.current
+          request('progress', { userId: info.user.userId }).then(({ rank }) => {
+            if (current === version.current) setInfo(old => ({ ...old, rank }))
+          }).catch(() => {}) // Refresh again on window focus.
+        }
+        return result.state.match?.token === option.token && result.state.match.finished
+      }
       return true
     } catch {
       setError('Natija saqlanmadi. Sahifani yangilang.')
@@ -82,8 +91,7 @@ export default function useProgress() {
     const user = await request('profile', { userId: info.user.userId, name, username })
     storeAccount(user)
     setInfo(old => ({ ...old, user }))
-    window.dispatchEvent(new CustomEvent('profile-changed', { detail: user }))
   }
 
-  return { ...info, state: error ? null : info?.state, save, edit, message: error || 'Yuklanmoqda…' }
+  return { ...info, state: error ? null : info?.state, save, edit, message: error }
 }

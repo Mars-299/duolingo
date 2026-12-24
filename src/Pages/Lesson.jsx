@@ -12,7 +12,7 @@ export default function Lesson() {
   const { state, save, message } = useProgress()
   const id = Number(lessonId)
   const lesson = lessons[id - 1]
-  if (!state) return <p role="status" className="p-[20px]">{message}</p>
+  if (!state) return <p role="status" className="p-[20px]">{message || 'Yuklanmoqda…'}</p>
   if (!lesson || String(id) !== lessonId || id > state.completed + 1) return <Navigate to="/learn" replace />
 
   const run = state.runs[id] || start(id)

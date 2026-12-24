@@ -36,7 +36,17 @@ export default function Login() {
       if (err.code === 'auth/popup-blocked') {
         setError('Brauzerda qalqib chiquvchi oynalarga ruxsat bering.')
       } else if (err.code !== 'auth/popup-closed-by-user') {
-        setError('Google orqali kirib bo‘lmadi.')
+        const messages = {
+          'auth/unauthorized-domain': 'Firebase sozlamalarida bu domenga ruxsat berilmagan.',
+          'auth/network-request-failed': 'Firebase bilan aloqa uzildi. Internetni tekshiring.',
+          'auth/operation-not-allowed': 'Firebase sozlamalarida Google orqali kirish yoqilmagan.',
+          'session/rejected': 'Server Google hisobingizni tasdiqlay olmadi.',
+          'session/unavailable': 'Server sessiyani ocholmadi. Birozdan keyin qayta urinib ko‘ring.',
+        }
+        const code = /^auth\/[a-z-]+$/.test(err.code) ? ' (' + err.code + ')' : ''
+        setError(messages[err.code] || (err instanceof TypeError
+          ? 'Ulanishda xato yuz berdi. Internet va serverni tekshiring.'
+          : 'Google orqali kirib bo‘lmadi.' + code))
       }
     } finally {
       setBusy(false)

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { useOutletContext, Link } from 'react-router'
 import { ArrowRight, BookOpenCheck, CalendarDays, Clock3, Crown, Flame, Medal, Rocket, Star, Trophy, Zap } from 'lucide-react'
 import { lessons } from '../data/lessons'
 import { badges, lessonXP, totalXP } from '../data/progress'
-import useProgress from '../data/useProgress'
 
 const card = 'min-w-0 rounded-[20px] border border-[#d4dfd0] bg-white p-[16px] sm:p-[24px]'
 const awards = [
@@ -33,8 +32,7 @@ function Points({ value, storageKey }) {
 }
 
 export default function Reyting() {
-  const { user, state, rank, message } = useProgress()
-  if (!state) return <p role="status" className="p-[20px]">{message}</p>
+  const { user, state, rank } = useOutletContext()
 
   const initial = Array.from(user.name.trim())[0]?.toUpperCase()
   const remaining = state.week + 6 - state.daily.day

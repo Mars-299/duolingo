@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { useOutletContext, Link } from 'react-router'
 import { Circle, CircleCheck, CircleX, RotateCcw, Swords, Timer, Trophy, X, Zap } from 'lucide-react'
 import { duels, duelXP, duration, score, botScore, wins } from '../data/duels'
-import useProgress, { request } from '../data/useProgress'
+import { request } from '../data/useProgress'
 
 const panel = 'rounded-[20px] border border-[#bccbbb] bg-white p-4 sm:p-6'
 const pill = 'flex items-center gap-1 rounded-full bg-[#e6efdf] px-3 py-1 text-xs font-bold'
@@ -24,7 +24,7 @@ function Player({ name, points, detail, bot }) {
 }
 
 export default function Mashqlar() {
-  const { user, state, save, message } = useProgress()
+  const { user, save } = useOutletContext()
   const [language, setLanguage] = useState('Python')
   const [match, setMatch] = useState(null)
   const [error, setError] = useState(false)
@@ -48,9 +48,15 @@ export default function Mashqlar() {
     setLanguage(lang)
     setAttempt(n => n + 1)
   }
-  if (!state) return <p role="status" className="p-6">{message}</p>
   if (error) return <button className="m-6" onClick={() => restart()}>Duel ochilmadi. Qayta urinish</button>
-  if (!match) return <p className="p-6" role="status">Raqib tanlanmoqda…</p>
+  if (!match) return (
+    <main aria-busy="true" className="grid min-h-dvh place-items-center bg-[#f2fbed]">
+      <div className="flex items-center gap-4 rounded-3xl border border-[#bccbbb] bg-white p-6 font-bold">
+        <Swords className="text-green-800 motion-safe:animate-pulse" />
+        Kod Dueli • 1v1
+      </div>
+    </main>
+  )
   return <Duel key={match.token} match={match} language={language} change={lang => lang !== language && restart(lang)}
     restart={restart} name={user.name} save={save} />
 }

@@ -1,9 +1,8 @@
 import { useRef } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useOutletContext, Link, useNavigate } from 'react-router'
 import { ArrowRight, BookOpen, Check, Flame, Gem, Heart, Lock, Play, Star, Target, X } from 'lucide-react'
 import { lessons } from '../data/lessons'
 import { totalXP } from '../data/progress'
-import useProgress from '../data/useProgress'
 
 const card = 'rounded-[20px] border border-[#bccbbb] bg-white p-[18px]'
 const button = 'flex cursor-pointer items-center justify-center gap-[8px] rounded-full bg-[#006c2c] px-[18px] py-[12px] font-bold text-white transition hover:bg-green-900'
@@ -61,10 +60,9 @@ function Stats({ state, rank }) {
 }
 
 export default function Learn() {
-  const { state, message, rank } = useProgress()
+  const { state, rank } = useOutletContext()
   const guide = useRef(null)
   const navigate = useNavigate()
-  if (!state) return <p role="status" className="p-[20px]">{message}</p>
 
   return (
     <main className="min-h-dvh bg-[#f4fbef] p-[12px] text-[#171e17] sm:p-[24px] lg:p-[32px]">

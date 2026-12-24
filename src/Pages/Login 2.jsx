@@ -1,7 +1,7 @@
-import { readSession } from '../data/accountStorage'
+import useProgress from '../data/useProgress'
 import { logoutAccount } from '../firebase'
-import { useEffect, useRef, useState } from 'react'
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
+import { useRef, useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router'
 import { BookOpen, CodeXml, LogOut, Menu, SquareTerminal, Trophy, UserRound, X } from 'lucide-react'
 
 const menus = [
@@ -15,31 +15,10 @@ export default function Sidebar() {
   const logoutDialog = useRef(null)
   const [open, setOpen] = useState(false)
 
-  const [name, setName] = useState(undefined)
-  const [guest, setGuest] = useState(false)
+  const progress = useProgress()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-
-  useEffect(() => {
-    const controller = new AbortController()
-    readSession(controller.signal)
-      .then(result => {
-        setGuest(Boolean(result.guest))
-        setName(result.name || null)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError('Sessiyani tekshirib bo‘lmadi. Sahifani yangilang.')
-      })
-    function refreshName(event) {
-      setName(event.detail.name)
-    }
-    window.addEventListener('profile-changed', refreshName)
-    return () => {
-      controller.abort()
-      window.removeEventListener('profile-changed', refreshName)
-    }
-  }, [])
 
   async function logout() {
     setBusy(true)
@@ -57,8 +36,13 @@ export default function Sidebar() {
     }
   }
 
-  if (name === undefined) return <p role="status" className="p-[20px]">{error || 'Sessiya tekshirilmoqda…'}</p>
-  if (!name) return <Navigate to="/login" replace />
+  if (!progress.state) {
+    if (progress.message) return <p role="alert" className="p-5">{progress.message}</p>
+    return <div aria-busy="true" className="grid min-h-dvh place-items-center bg-[#f4fbef]">
+      <SquareTerminal className="size-12 rounded-xl bg-[#006c2c] p-2 text-white motion-safe:animate-pulse" />
+    </div>
+  }
+  const { name, guest } = progress.user
 
   return (
     <div className="min-h-dvh bg-white text-[#171e17] md:flex">
@@ -135,7 +119,7 @@ export default function Sidebar() {
             {' '}<NavLink to="/login" className="font-bold underline">Google yoki parol bilan kirish</NavLink>
           </p>
         )}
-        <Outlet />
+        <Outlet context={progress} key={progress.user.userId} />
       </div>
     </div>
   )

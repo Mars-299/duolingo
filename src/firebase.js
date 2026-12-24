@@ -12,16 +12,19 @@ const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
-async function startSession(user) {
-  const credential = await user.getIdToken(true)
+async function startSession(user, refresh = false) {
+  const credential = await user.getIdToken(refresh)
   const response = await fetch('/api/auth/firebase', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ credential }),
   })
-  if (!response.ok) throw new Error('Session failed')
-  const profile = await response.json()
-  if (!profile?.name) throw new Error('Session failed')
+  const profile = await response.json().catch(() => null)
+  if (!response.ok || !profile?.name) {
+    const error = new Error('Session failed')
+    error.code = response.status === 401 ? 'session/rejected' : 'session/unavailable'
+    throw error
+  }
   storeAccount(profile)
 }
 
@@ -35,7 +38,7 @@ export async function emailAccount(action, {name, email, password}) {
     try {
       const {user} = await createUserWithEmailAndPassword(auth, email.trim(), password)
       await updateProfile(user, {displayName: name.trim()})
-      return startSession(user)
+      return startSession(user, true)
     } catch (error) {
       if (error.code !== 'auth/email-already-in-use') throw error
     }

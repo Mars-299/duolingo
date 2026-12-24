@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useOutletContext, Link } from 'react-router'
 import { ArrowRight, Award, BookOpenCheck, CalendarDays, Check, CodeXml, Crown, Flame, Gem, Lock, Medal, Pencil, Rocket, SquareTerminal, Star, Swords, Trophy, X, Zap } from 'lucide-react'
 import { lessons, webLessons } from '../data/lessons'
 import { badges, totalXP } from '../data/progress'
-import useProgress from '../data/useProgress'
 
 const card = 'min-w-0 rounded-[20px] border border-[#bccbbb] bg-white p-[16px] sm:p-[24px]'
 const heading = 'text-[19px] font-extrabold text-[#171e17]'
@@ -92,10 +91,9 @@ function Course({ title, completed, total, python, duel }) {
 }
 
 export default function Profil() {
-  const { user, state, rank, edit, message } = useProgress()
+  const { user, state, rank, edit } = useOutletContext()
   const [editing, setEditing] = useState(false)
   const [success, setSuccess] = useState(false)
-  if (!state) return <p role="status" className="p-[20px]">{message}</p>
   const xp = totalXP(state)
   const achievements = badges(state)
   const stats = [
