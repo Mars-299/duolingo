@@ -1,10 +1,12 @@
+import { readSession } from '../data/accountStorage'
+import { logoutAccount } from '../firebase'
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { BookOpen, CodeXml, LogOut, Menu, SquareTerminal, Trophy, UserRound, X } from 'lucide-react'
 
 const menus = [
   { name: 'O‘rganish', path: '/learn', icon: BookOpen },
-  { name: 'Mashqlar', path: '/mashqlar', icon: CodeXml },
+  { name: 'Kod Dueli • 1v1', path: '/mashqlar', icon: CodeXml },
   { name: 'Reyting', path: '/reyting', icon: Trophy },
   { name: 'Profil', path: '/profil', icon: UserRound },
 ]
@@ -13,18 +15,18 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false)
 
   const [name, setName] = useState(undefined)
+  const [guest, setGuest] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/auth/session', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error()
-        return response.json()
+    readSession(controller.signal)
+      .then(result => {
+        setGuest(Boolean(result.guest))
+        setName(result.name || null)
       })
-      .then(result => setName(result.name || null))
       .catch(() => {
         if (!controller.signal.aborted) setError('Sessiyani tekshirib bo‘lmadi. Sahifani yangilang.')
       })
@@ -46,6 +48,7 @@ export default function Sidebar() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
       })
       if (!response.ok) throw new Error()
+      await logoutAccount()
       navigate('/login', { replace: true })
     } catch {
       setError('Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.')
@@ -63,7 +66,7 @@ export default function Sidebar() {
           onClick={() => setOpen(true)} className="cursor-pointer rounded-full p-[10px] hover:bg-green-50">
           <Menu />
         </button>
-        <span className="text-[20px] font-bold text-[#006c2c]">KodQuest</span>
+        <span className="text-[20px] font-bold text-[#006c2c]">duolingo</span>
       </header>
 
       {open && <div className="fixed inset-0 z-20 bg-black/30 md:hidden" onClick={() => setOpen(false)} />}
@@ -73,7 +76,7 @@ export default function Sidebar() {
       }} className={`${open ? 'flex' : 'hidden'} fixed left-0 top-0 z-30 h-dvh min-h-dvh w-[270px] max-w-full shrink-0 flex-col overflow-y-auto border-r border-[#e0e6de] bg-white px-[18px] py-[24px] md:sticky md:flex`}>
         <div className="flex items-center gap-[10px] px-[8px] text-[23px] font-bold tracking-tight text-[#006c2c]">
           <SquareTerminal className="size-[42px] rounded-[13px] bg-[#006c2c] p-[9px] text-white" />
-          KodQuest
+          duolingo
           <button type="button" aria-label="Menyuni yopish" onClick={() => setOpen(false)}
             className="ml-auto cursor-pointer rounded-full p-[6px] hover:bg-green-50 md:hidden">
             <X size={20} />
@@ -107,6 +110,12 @@ export default function Sidebar() {
       </aside>
 
       <div className="min-w-0 flex-1">
+        {guest && (
+          <p role="status" className="bg-amber-50 px-5 py-3 text-sm text-amber-950">
+            Mehmon sifatida kirdingiz. Natijalar asosiy hisobingizga yozilmaydi.
+            {' '}<NavLink to="/login" className="font-bold underline">Google yoki parol bilan kirish</NavLink>
+          </p>
+        )}
         <Outlet />
       </div>
     </div>

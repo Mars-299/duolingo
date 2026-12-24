@@ -1,3 +1,4 @@
+import { duels, duelXP, duration, newMatch, wins } from './duels.js'
 import { lessons } from './lessons.js'
 
 export const lessonXP = 20
@@ -19,7 +20,9 @@ export function newDay(state, day = today()) {
 }
 
 export function totalXP(state) {
-  return state.completed * lessonXP
+  // Earlier versions awarded 50 XP once per language.
+  const previousXP = Object.keys(state.duelWins ?? {}).length * 50
+  return state.completed * lessonXP + previousXP + (state.duelPoints ?? 0)
 }
 
 export function badges(state) {
@@ -72,6 +75,32 @@ export function start(id) {
 
 export function update(state, id, action, option) {
   state = newDay(state)
+  if (action === 'startDuel' && Object.hasOwn(duels, id)) {
+    return { ...state, match: newMatch(id, state.match, state.completed) }
+  }
+  if (action === 'duel') {
+    const match = state.match
+    const answers = option?.answers
+    if (!match || match.finished || match.language !== id || match.token !== option?.token ||
+        Date.now() - match.started > duration * 1000 ||
+        !Array.isArray(answers) || answers.length !== 3 ||
+        !answers.every(a => Number.isInteger(a) && a >= 0 && a < 3)) return state
+    const won = wins(match, answers)
+    const finished = {
+      ...state,
+      match: { ...match, finished: true },
+      duelStats: {
+        played: (state.duelStats?.played ?? 0) + 1,
+        won: (state.duelStats?.won ?? 0) + Number(won),
+      },
+    }
+    if (!won) return finished
+    return {
+      ...finished, duelPoints: (state.duelPoints ?? 0) + duelXP,
+      weeklyXP: state.weeklyXP + duelXP,
+      daily: { ...state.daily, xp: state.daily.xp + duelXP },
+    }
+  }
   if (!Number.isInteger(id) || !lessons[id - 1] || id > state.completed + 1) return state
   const next = { ...state, daily: { ...state.daily }, runs: { ...state.runs } }
   const run = { ...(state.runs[id] || start(id)) }

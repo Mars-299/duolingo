@@ -52,7 +52,7 @@ export function setupProfiles(db) {
       const saved = db.prepare(`SELECT progress FROM ${table} WHERE ${column}=?`).get(userId).progress
       state = saved ? newDay(JSON.parse(saved)) : initialProgress()
       // A read before migration must not freeze an empty profile in the database.
-      const empty = !state.completed && !state.lastDay && state.hearts === 5 && !Object.keys(state.runs).length
+      const empty = !state.duelWins && !state.duelPoints && !state.completed && !state.lastDay && state.hearts === 5 && !Object.keys(state.runs).length
       const legacy = !guest && !user.registered && empty && data.legacy
       if (legacy) state = initialProgress(legacy)
       if (data.action) state = update(state, data.id, data.action, data.option)

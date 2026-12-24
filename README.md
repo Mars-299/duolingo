@@ -1,4 +1,4 @@
-# 🚀 KodQuest
+# 🚀 duolingo
 
 ## 📢 Jamoa uchun qoidalar
 

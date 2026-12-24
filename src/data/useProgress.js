@@ -1,8 +1,9 @@
+import { readSession, storeAccount } from './accountStorage'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { prefix, today } from './progress'
 
-async function request(path, data) {
+export async function request(path, data) {
   const response = await fetch('/api/auth/' + path, {
     method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   })
@@ -25,7 +26,7 @@ export default function useProgress() {
       if (pending.current) return
       const current = ++version.current
       try {
-        const session = await fetch('/api/auth/session').then(response => response.json())
+        const session = await readSession()
         if (!active || current !== version.current) return
         if (!session.userId) return navigate('/login', { replace: true })
         const key = prefix + session.userId
@@ -66,6 +67,7 @@ export default function useProgress() {
     try {
       const result = await request('progress', { userId: info.user.userId, id, action, option })
       setInfo(old => ({ ...old, state: result.state }))
+      if (action === 'duel') return result.state.match?.token === option.token && result.state.match.finished
       return true
     } catch {
       setError('Natija saqlanmadi. Sahifani yangilang.')
@@ -78,6 +80,7 @@ export default function useProgress() {
   async function edit(name, username) {
     version.current++
     const user = await request('profile', { userId: info.user.userId, name, username })
+    storeAccount(user)
     setInfo(old => ({ ...old, user }))
     window.dispatchEvent(new CustomEvent('profile-changed', { detail: user }))
   }

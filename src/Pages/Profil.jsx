@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Award, BookOpenCheck, CalendarDays, Check, CodeXml, Crown, Flame, Gem, Lock, Medal, Pencil, Rocket, SquareTerminal, Star, Trophy, X, Zap } from 'lucide-react'
+import { ArrowRight, Award, BookOpenCheck, CalendarDays, Check, CodeXml, Crown, Flame, Gem, Lock, Medal, Pencil, Rocket, SquareTerminal, Star, Swords, Trophy, X, Zap } from 'lucide-react'
 import { lessons, webLessons } from '../data/lessons'
 import { badges, totalXP } from '../data/progress'
 import useProgress from '../data/useProgress'
@@ -71,21 +71,21 @@ function Editor({ user, edit, close }) {
   )
 }
 
-function Course({ title, completed, total, python }) {
+function Course({ title, completed, total, python, duel }) {
   const percent = total ? Math.floor(completed / total * 100) : 0
-  const Icon = python ? SquareTerminal : CodeXml
+  const Icon = duel ? Swords : python ? SquareTerminal : CodeXml
   return (
     <div className="mt-[20px]">
       <div className="flex items-center gap-[10px]">
-        <Icon className={'size-[40px] shrink-0 rounded-[12px] p-[9px] ' + (python ? 'bg-green-100 text-[#006c2c]' : 'bg-amber-100 text-amber-700')} />
+        <Icon className={'size-[40px] shrink-0 rounded-[12px] p-[9px] ' + (duel ? 'bg-violet-100 text-violet-700' : python ? 'bg-green-100 text-[#006c2c]' : 'bg-amber-100 text-amber-700')} />
         <div className="flex-1">
           <h3 className="font-bold">{title}</h3>
-          <p className="text-[13px] text-[#40503f]">{completed} / {total} dars</p>
+          <p className="text-[13px] text-[#40503f]">{duel ? `${completed} g‘alaba / ${total} duel` : `${completed} / ${total} dars`}</p>
         </div>
         <b>{percent}%</b>
       </div>
       <div role="progressbar" aria-label={title} aria-valuenow={percent} className="mt-[12px] h-[12px] overflow-hidden rounded-full bg-[#eaf0e7]">
-        <div className={'h-full w-[var(--percent)] rounded-full transition-all duration-500 starting:w-0 ' + (python ? 'bg-[#006c2c]' : 'bg-[#ffb300]')} style={{ '--percent': percent + '%' }} />
+        <div className={'h-full w-[var(--percent)] rounded-full transition-all duration-500 starting:w-0 ' + (duel ? 'bg-violet-600' : python ? 'bg-[#006c2c]' : 'bg-[#ffb300]')} style={{ '--percent': percent + '%' }} />
       </div>
     </div>
   )
@@ -142,6 +142,9 @@ export default function Profil() {
             <h2 className={heading}>Yo‘nalishlar bo‘yicha natija</h2>
             <Course title="Python asoslari" python completed={state.completed} total={lessons.length} />
             <Course title="Web (HTML & CSS)" completed={state.webCompleted ?? 0} total={webLessons.length} />
+            <Link to="/mashqlar" className="block rounded-xl hover:underline">
+              <Course title="Kod Dueli • 1v1" duel completed={state.duelStats?.won ?? 0} total={state.duelStats?.played ?? 0} />
+            </Link>
             <Link className={button + ' mt-[22px]'} to={state.completed < lessons.length ? '/learn/' + (state.completed + 1) : '/learn'}>
               {state.completed < lessons.length ? 'Davom etish' : 'Darslarni takrorlash'} <ArrowRight size={17} />
             </Link>
