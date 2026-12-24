@@ -102,3 +102,57 @@ Ish tugagach Pull Request ochiladi.
 O‘zboshimchalik bilan merge qilmaymiz.
 
 Main'ga push qilganlarni itaraman 🐺
+
+
+
+
+
+## 👨‍💻 Bilol tomonidan bajarilgan ishlar
+
+**Branch:** bilol-legenda
+
+### 📚 O‘rganish
+- Python dasturlash bo‘yicha interaktiv darslar yaratildi.
+- Darslarni bosqichma-bosqich ochish tizimi qo‘shildi.
+- Savollar va javoblarni tekshirish funksiyasi yaratildi.
+- To‘g‘ri javob berilganda progress oshishi qo‘shildi.
+- Noto‘g‘ri javob berilganda yurak kamayishi qo‘shildi.
+- Darslarni yakunlaganda XP berish tizimi yaratildi.
+
+### 👤 Profil
+- Foydalanuvchi ma’lumotlarini avtomatik chiqarish.
+- Ism va username tahrirlash imkoniyati.
+- Kunlik seriya va jami XP statistikasi.
+- Tugatilgan darslar hisobi.
+- Haftalik faollik va yutuqlar tizimi.
+- Yo‘nalishlar bo‘yicha progress ko‘rsatkichlari.
+
+### 🏆 Reyting
+- Shaxsiy haftalik reyting sahifasi yaratildi.
+- XP ballarining animatsiya bilan oshishi qo‘shildi.
+- Foydalanuvchining shaxsiy natijalari va yutuqlari.
+- Haftalik statistikalarni hisoblash.
+
+### 🔐 Login va Sidebar
+- Login orqali O‘rganish sahifasiga yo‘naltirish.
+- Sidebar menyusi va sahifalararo navigatsiya.
+- Foydalanuvchi ismini avtomatik chiqarish.
+- Akkauntdan chiqish (Logout) funksiyasi.
+
+### 💾 Qo‘shimcha ishlar
+- Foydalanuvchi natijalarini saqlash tizimi.
+- Refresh qilinganda progressni tiklash.
+- Telefon, planshet va kompyuter uchun responsive dizayn.
+
+### 🛠 Ishlatilgan texnologiyalar
+- React.js
+- Tailwind CSS
+- React Router
+- Lucide React
+- JavaScript
+
+### ✅ Build natijasi
+- 14 ta fayl o‘zgartirildi.
+- 1151 ta yangi kod qatori qo‘shildi.
+- 25 ta kod qatori olib tashlandi.
+- Production build muvaffaqiyatli yakunlandi.
