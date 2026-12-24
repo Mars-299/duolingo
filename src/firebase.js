@@ -1,5 +1,6 @@
+import { readSession, storeAccount } from './data/accountStorage'
 import { initializeApp } from 'firebase/app'
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, getAuth, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, GoogleAuthProvider, getAuth, signInWithPopup, signOut } from 'firebase/auth'
 
 const app = initializeApp({
   apiKey: 'AIzaSyD8cvtk82fqhNkD5PCg6MPFUV8P9nN3yc0',
@@ -11,8 +12,22 @@ const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
-export function loginWithGooglePopup() {
-  return signInWithPopup(auth, provider)
+async function startSession(user) {
+  const credential = await user.getIdToken(true)
+  const response = await fetch('/api/auth/firebase', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential }),
+  })
+  if (!response.ok) throw new Error('Session failed')
+  const profile = await response.json()
+  if (!profile?.name) throw new Error('Session failed')
+  storeAccount(profile)
+}
+
+export async function loginWithGooglePopup() {
+  const { user } = await signInWithPopup(auth, provider)
+  await startSession(user)
 }
 
 export async function emailAccount(action, {name, email, password}) {
@@ -20,36 +35,43 @@ export async function emailAccount(action, {name, email, password}) {
     try {
       const {user} = await createUserWithEmailAndPassword(auth, email.trim(), password)
       await updateProfile(user, {displayName: name.trim()})
-      return
+      return startSession(user)
     } catch (error) {
       if (error.code !== 'auth/email-already-in-use') throw error
     }
   }
-  await signInWithEmailAndPassword(auth, email.trim(), password)
+  let result
+  try {
+    result = await signInWithEmailAndPassword(auth, email.trim(), password)
+  } catch (error) {
+    if (!['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error.code)) {
+      throw error
+    }
+    const response = await fetch('/api/auth/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name?.trim() }),
+    })
+    if (!response.ok) throw new Error('Guest session failed', { cause: error })
+    const profile = await response.json()
+    if (!profile?.name) throw new Error('Guest session failed', { cause: error })
+    storeAccount(profile)
+    return
+  }
+  await startSession(result.user)
 }
 
 export function logoutAccount() {
+  storeAccount(null)
   return signOut(auth)
 }
 
 export function watchAccount(onChange) {
-  let version = 0
-  const stop = onAuthStateChanged(auth, async user => {
-    const current = ++version
-    if (user) {
-      onChange(user.displayName || user.email || 'Google')
-      return
-    }
-    try {
-      const response = await fetch('/api/auth/session')
-      const session = await response.json()
-      if (current === version) onChange(session.name || '')
-    } catch {
-      if (current === version) onChange('')
-    }
-  })
-  return () => {
-    version++
-    stop()
-  }
+  const controller = new AbortController()
+  readSession(controller.signal)
+    .then(session => onChange(session.name || ''))
+    .catch(() => {
+      if (!controller.signal.aborted) onChange('')
+    })
+  return () => controller.abort()
 }

@@ -150,23 +150,24 @@ export function setupAuth(server, filename = '.env.accounts.sqlite') {
           'mehmon_' + userId.slice(-6)
         )
 
-      } else if (req.url === '/google') {
+      } else if (req.url === '/google' || req.url === '/firebase') {
         const profile = await firebase
           .verifyIdToken(data.credential)
           .catch(() => null)
 
+        const provider = profile?.firebase?.sign_in_provider
+        const google = provider === 'google.com' && profile.email_verified
+        const passwordLogin = req.url === '/firebase' && provider === 'password'
         if (
-          !profile?.email_verified ||
-          !profile.email ||
-          !profile.sub ||
-          profile.firebase?.sign_in_provider !== 'google.com'
+          !profile?.email || !profile.sub || !(google || passwordLogin)
         ) {
           return reply(401, {
-            error: 'Google hisobini tasdiqlab bo‘lmadi.'
+            error: 'Hisobni tasdiqlab bo‘lmadi.'
           })
         }
 
         const account = db.prepare(
+          // The existing google column stores the Firebase UID for both providers.
           'SELECT rowid, name FROM users WHERE google=?'
         ).get(profile.sub)
 
@@ -176,7 +177,9 @@ export function setupAuth(server, filename = '.env.accounts.sqlite') {
         if (!account) {
           name = profile.name || profile.email
 
-          const address = profile.email.toLowerCase()
+          const address = profile.email_verified
+            ? profile.email.toLowerCase()
+            : 'firebase:' + profile.sub
 
           const taken = db.prepare(
             'SELECT 1 FROM users WHERE email=?'
@@ -284,7 +287,7 @@ export function setupAuth(server, filename = '.env.accounts.sqlite') {
         lifetime
       )
 
-      return reply(200, { name })
+      return reply(200, profiles.profile({ userId }))
 
     } catch (error) {
       if (error.code?.startsWith('ERR_SQLITE')) {

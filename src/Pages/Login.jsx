@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   ArrowLeft,
@@ -10,26 +10,19 @@ import {
 
 import {
   emailAccount,
-  loginWithGooglePopup,
-  watchAccount
+  loginWithGooglePopup
 } from '../firebase'
 
 const input = 'mt-1.5 block w-full rounded-xl border border-[#bccbbb] bg-[#eff5ea] px-4 py-3 font-normal outline-green-800 placeholder:text-[#495747]'
 
 export default function Login() {
   const [ready, setReady] = useState(false)
-  const [register, setRegister] = useState(true)
+  const [register, setRegister] = useState(false)
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   const navigate = useNavigate()
-
-  useEffect(() => watchAccount(name => {
-    if (name && !busy) {
-      navigate('/', { replace: true })
-    }
-  }), [navigate, busy])
 
   async function loginWithGoogle() {
     setBusy(true)
@@ -37,7 +30,7 @@ export default function Login() {
 
     try {
       await loginWithGooglePopup()
-      navigate('/', { replace: true })
+      navigate('/learn', { replace: true })
     } catch (err) {
       if (err.code === 'auth/popup-blocked') {
         setError('Brauzerda qalqib chiquvchi oynalarga ruxsat bering.')
@@ -55,7 +48,7 @@ export default function Login() {
 
     try {
       await emailAccount(action, data)
-      navigate('/', { replace: true })
+      navigate('/learn', { replace: true })
     } catch (error) {
       const messages = {
         'auth/operation-not-allowed': 'Email orqali kirish o‘chirilgan.',
@@ -84,7 +77,7 @@ export default function Login() {
 
         <Link to="/" className="flex items-center gap-2 text-lg font-bold">
           <SquareTerminal className="size-10 rounded-xl bg-green-800 p-2 text-white" />
-          duoling
+          duolingo
         </Link>
 
         <Link
@@ -216,6 +209,12 @@ export default function Login() {
 
             </div>
 
+            <p className="text-sm font-normal text-[#40503f]">
+              {register && 'Email avval ishlatilgan bo‘lsa, parolingiz bilan hisobga kirasiz. '}
+              Email yoki parol mos kelmasa, darslar mehmon sifatida ochiladi.
+              Natijalar asosiy hisobingizga yozilmaydi.
+            </p>
+
             {error && (
               <p role="alert" className="text-red-700">
                 {error}
@@ -229,7 +228,7 @@ export default function Login() {
               {busy
                 ? 'Kuting…'
                 : register
-                  ? 'Hisob yaratish'
+                  ? 'Davom etish'
                   : 'Kirish'}
             </button>
 

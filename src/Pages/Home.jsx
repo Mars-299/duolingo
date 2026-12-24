@@ -20,8 +20,8 @@ const courses = [
     count: 24,
     title: 'Python: Birinchi buyruq',
     description: 'Python dunyodagi eng tushunarli dasturlash tillaridan biri. Ekranga matn chiqarishdan boshlang va mantiqiy fikrlashni shakllantiring.',
-    question: 'Ekranga “Salom, KodQuest!” matnini chiqarish uchun qaysi kod to‘g‘ri?',
-    options: ['print("Salom, KodQuest!")', 'echo("Salom, KodQuest!")', 'write "Salom, KodQuest!"'],
+    question: 'Ekranga “Salom, duolingo!” matnini chiqarish uchun qaysi kod to‘g‘ri?',
+    options: ['print("Salom, duolingo!")', 'echo("Salom, duolingo!")', 'write "Salom, duolingo!"'],
     correct: 0,
   },
   {
@@ -77,7 +77,7 @@ export default function Home() {
   const logo = (
     <a href="#top" className="flex items-center gap-2 text-lg font-bold">
       <SquareTerminal className="bg-green-800 text-white rounded-lg p-2 size-9" />
-      duoling
+      duolingo
     </a>
   )
   return (
@@ -154,7 +154,7 @@ export default function Home() {
         </section>
 
         <section id="about" className="max-w-6xl mx-auto px-5 py-14">
-          <h2 className="text-3xl font-bold mb-3">Nima uchun duoling ishlaydi?</h2>
+          <h2 className="text-3xl font-bold mb-3">Nima uchun duolingo ishlaydi?</h2>
           <div className="mt-6 grid md:grid-cols-3 gap-5">
             <article className="rounded-2xl border border-gray-200 p-5 bg-green-50">
               <Flame className="text-green-800" />
@@ -190,7 +190,7 @@ export default function Home() {
       <footer className="bg-green-50">
         <div className="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-3 py-5 text-sm">
           {logo}
-          <span>© 2026 duoling. O‘zbek tilida interaktiv IT ta’lim.</span>
+          <span>© 2026 duolingo. O‘zbek tilida interaktiv IT ta’lim.</span>
         </div>
       </footer>
     </div>
