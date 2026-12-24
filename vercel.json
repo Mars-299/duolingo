@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/learn/:path*", "destination": "/index.html" },
+    { "source": "/(login|mashqlar|profil|reyting)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(login|learn|mashqlar|profil|reyting|api)(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
+}

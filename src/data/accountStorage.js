@@ -9,7 +9,6 @@ export function storeAccount(profile) {
     const { userId, name, username, guest = false } = profile
     localStorage.setItem(key, JSON.stringify({ userId, name, username, guest }))
   } catch {
-    // Browsers can disable storage. The server session still works.
   }
 }
 

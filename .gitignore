@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .env.accounts.sqlite*
+
+.vercel
+.env*
+*firebase-adminsdk*.json

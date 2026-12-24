@@ -17,7 +17,7 @@ const input = 'mt-1.5 block w-full rounded-xl border border-[#bccbbb] bg-[#eff5e
 
 export default function Login() {
   const [ready, setReady] = useState(false)
-  const [register, setRegister] = useState(false)
+  const [register, setRegister] = useState(true)
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

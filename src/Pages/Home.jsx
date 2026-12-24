@@ -82,23 +82,25 @@ export default function Home() {
   )
   return (
     <div id="top" className="bg-white text-gray-900 font-sans">
-      <header className="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4 py-4">
-        {logo}
-        <nav className="flex gap-4 text-sm font-semibold">
-          <a href="#courses">Yo‘nalishlar</a>
-          <a href="#about">Qanday ishlaydi</a>
-        </nav>
-        <div>
-          {name ? (
-            <button className="mr-3 cursor-pointer font-semibold" onClick={logout}>{name} · Chiqish</button>
-          ) : (
-            <Link to="/login" className="mr-3 inline-block rounded-full border border-[#bccbbb] px-6 py-3 text-sm font-bold hover:bg-green-50">Login</Link>
-          )}
-          <a href="#practice" className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Boshlash</a>
+      <header className="sticky top-0 z-30 bg-white shadow-sm">
+        <div className="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4 py-4">
+          {logo}
+          <nav className="flex gap-4 text-sm font-semibold">
+            <a href="#courses">Yo‘nalishlar</a>
+            <a href="#about">Qanday ishlaydi</a>
+          </nav>
+          <div>
+            {name ? (
+              <button className="mr-3 cursor-pointer font-semibold" onClick={logout}>{name} · Chiqish</button>
+            ) : (
+              <Link to="/login" className="mr-3 inline-block rounded-full border border-[#bccbbb] px-6 py-3 text-sm font-bold hover:bg-green-50">Login</Link>
+            )}
+            <a href="#practice" className="inline-block cursor-pointer rounded-full bg-green-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-900">Boshlash</a>
+          </div>
         </div>
       </header>
 
-      <main>
+      <main className="[&>section[id]]:scroll-mt-44 sm:[&>section[id]]:scroll-mt-32 lg:[&>section[id]]:scroll-mt-20">
         <section className="bg-green-50">
           <div className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 items-center gap-10 py-14">
             <div>

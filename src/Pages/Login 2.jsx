@@ -1,6 +1,6 @@
 import { readSession } from '../data/accountStorage'
 import { logoutAccount } from '../firebase'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { BookOpen, CodeXml, LogOut, Menu, SquareTerminal, Trophy, UserRound, X } from 'lucide-react'
 
@@ -12,6 +12,7 @@ const menus = [
 ]
 
 export default function Sidebar() {
+  const logoutDialog = useRef(null)
   const [open, setOpen] = useState(false)
 
   const [name, setName] = useState(undefined)
@@ -101,13 +102,31 @@ export default function Sidebar() {
           <p className="mt-[12px] text-[13px] text-[#40503f]">Faol yo‘nalish</p>
           <p className="text-[16px] font-bold text-[#006c2c]">Python asoslari</p>
         </div>
-        <button type="button" onClick={logout} disabled={busy}
+        <button type="button" onClick={() => logoutDialog.current.showModal()} disabled={busy}
           className="mt-[8px] flex cursor-pointer items-center gap-[12px] rounded-[16px] px-[16px] py-[12px] text-[16px] font-bold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-wait">
           <LogOut size={22} />
           {busy ? 'Chiqilmoqda…' : 'Chiqish'}
         </button>
         {error && <p role="alert" className="px-[16px] text-[14px] text-red-700">{error}</p>}
       </aside>
+
+      <dialog ref={logoutDialog} aria-labelledby="logout-title"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[22px] border border-[#bccbbb] bg-white p-6 text-center text-[#171e17] shadow-xl backdrop:bg-black/40">
+        <LogOut aria-hidden="true" className="mx-auto mb-4 size-12 rounded-full bg-red-50 p-3 text-red-700" />
+        <h2 id="logout-title" className="text-xl font-bold">Hisobdan chiqmoqchimisiz?</h2>
+        <div className="mt-6 flex gap-3 text-sm font-bold">
+          <button type="button" onClick={() => logoutDialog.current.close()}
+            className="flex-1 cursor-pointer rounded-full border border-[#bccbbb] py-3 hover:bg-green-50">
+            Yo‘q, qolaman
+          </button>
+          <button type="button" onClick={() => {
+            logoutDialog.current.close()
+            logout()
+          }} className="flex-1 cursor-pointer rounded-full bg-red-700 py-3 text-white hover:bg-red-800">
+            Ha, chiqish
+          </button>
+        </div>
+      </dialog>
 
       <div className="min-w-0 flex-1">
         {guest && (
