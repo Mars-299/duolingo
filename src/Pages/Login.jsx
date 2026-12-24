@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import {
   ArrowLeft,
   CircleUserRound,
@@ -17,7 +17,8 @@ const input = 'mt-1.5 block w-full rounded-xl border border-[#bccbbb] bg-[#eff5e
 
 export default function Login() {
   const [ready, setReady] = useState(false)
-  const [register, setRegister] = useState(true)
+  const location = useLocation()
+  const [register, setRegister] = useState(!location.state?.showLogin)
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -82,7 +83,7 @@ export default function Login() {
 
         <Link
           to="/"
-          className="flex items-center gap-1 rounded-full border border-[#bccbbb] bg-white px-4 py-2 text-sm font-bold hover:bg-green-50"
+          className="header-action flex items-center gap-1 rounded-full border border-[#bccbbb] bg-white px-4 py-2 text-sm font-bold"
         >
           <ArrowLeft size={16} />
           Bosh sahifa
@@ -90,7 +91,7 @@ export default function Login() {
 
       </header>
 
-      <main className="grid flex-1 place-items-center px-4 pb-16 pt-6">
+      <main className="page-login grid flex-1 place-items-center px-4 pb-16 pt-6">
 
         <section className="w-full max-w-md rounded-[22px] border border-[#bccbbb] bg-white p-5 sm:p-8">
 

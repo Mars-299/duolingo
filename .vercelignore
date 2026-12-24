@@ -1,0 +1,10 @@
+.env*
+*.sqlite*
+*.db
+*.pem
+*.key
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.git
+node_modules
+dist

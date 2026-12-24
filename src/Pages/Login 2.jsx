@@ -50,7 +50,7 @@ export default function Sidebar() {
       })
       if (!response.ok) throw new Error()
       await logoutAccount()
-      navigate('/login', { replace: true })
+      navigate('/login', { replace: true, state: { showLogin: true } })
     } catch {
       setError('Hisobdan chiqib bo‘lmadi. Qayta urinib ko‘ring.')
       setBusy(false)
