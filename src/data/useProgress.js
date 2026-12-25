@@ -1,4 +1,4 @@
-import { readSession, storeAccount } from './accountStorage'
+import { readSession, storeAccount, takeLoginProgress } from './accountStorage'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { prefix, today } from './progress'
@@ -46,7 +46,12 @@ export default function useProgress() {
         if (active && current === version.current) setError('Natijalar yuklanmadi. Sahifani yangilang.')
       }
     }
-    load()
+    queueMicrotask(() => {
+      if (!active) return
+      const initial = takeLoginProgress()
+      if (initial) setInfo(initial)
+      else load()
+    })
     const timer = setInterval(() => {
       if (today() !== day && !pending.current) {
         day = today()

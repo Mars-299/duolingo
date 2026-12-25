@@ -38,6 +38,13 @@ export default async function handler(req, res) {
     const db = getFirestore(app)
     const sessions = db.collection('duelSessions')
     const users = db.collection('duelUsers')
+    async function addRank(result) {
+      if (result.user && !result.user.guest && result.state.weeklyXP) {
+        const { week, weeklyXP } = result.state
+        const ahead = await users.where('rankKey','>',week * 1000000000 + weeklyXP).count().get()
+        result.rank = ahead.data().count + 1
+      }
+    }
     const current = sid && sessions.doc(hash(sid))
     const cookie = (value, age) => res.setHeader('Set-Cookie',
       `kq=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${age}`)
@@ -59,13 +66,19 @@ export default async function handler(req, res) {
         const name = guest ? String(data.name || 'Mehmon') : identity.name || identity.email || 'Dasturchi'
         const user = existing?.user || { userId, guest, name: name.slice(0, 50),
           username: 'duolingo_' + userId.slice(-14), registered: new Date().toISOString() }
-        if (!existing) tx.create(ref, { user, state: initialProgress() })
+        const state = existing ? newDay(existing.state) : initialProgress()
+        if (!existing) tx.create(ref, { user, state })
         if (current) tx.delete(current)
         tx.create(sessions.doc(hash(token)), { userId, expires: Date.now() + lifetime * 1000 })
-        return user
+        return { user, state }
       })
       cookie(token, lifetime)
-      return reply(200, profile)
+      try {
+        await addRank(profile)
+      } catch (error) {
+        console.warn('Login rank unavailable', error.code)
+      }
+      return reply(200, { ...profile.user, progress: profile })
     }
     const session = current && (await current.get()).data()
     if (!session || session.expires <= Date.now()) return action === 'session' ? reply(200, { name: null }) : reply(401, {})
@@ -96,11 +109,7 @@ export default async function handler(req, res) {
       tx.update(ref, { state: next, rankKey: user.guest ? null : next.week * 1000000000 + next.weeklyXP })
       return { state: next }
     })
-    if (result.user && !result.user.guest && result.state.weeklyXP) {
-      const { week, weeklyXP } = result.state
-      const ahead = await users.where('rankKey','>',week * 1000000000 + weeklyXP).count().get()
-      result.rank = ahead.data().count + 1
-    }
+    await addRank(result)
     return reply(result.error ? 400 : 200, result)
   } catch (error) {
     console.error('Auth API', action, error.code)
